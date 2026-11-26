@@ -69,6 +69,18 @@ tr.unk td{background:var(--unk-fill)}
 .fine p{margin-bottom:9px;max-width:98ch}
 .fine b{color:var(--ink);font-weight:600}
 @media (max-width:560px){.stat{flex-basis:46%}}
+.rank{margin-top:30px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+.rank h2{font-family:'Newsreader',serif;font-weight:500;font-size:22px;margin-bottom:14px}
+.rank-cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.rank h3{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-deep);margin-bottom:6px;font-weight:600}
+.rank ol{list-style:none}
+.rank li{display:flex;gap:12px;padding:7px 0;border-top:1px solid var(--line-soft);font-size:13.5px}
+.rank li:first-child{border-top:none}
+.rank .rk{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--ink-soft);width:26px;flex-shrink:0}
+.rank .nm{flex:1;font-weight:500}
+.rank .val{font-family:'IBM Plex Mono',monospace;font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rank-note{font-size:11.5px;color:var(--ink-soft);margin-top:12px}
+@media (max-width:700px){.rank-cols{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -85,6 +97,15 @@ tr.unk td{background:var(--unk-fill)}
     <div class="stat"><div class="k">Funding to bands</div><div class="v">$4.59B</div><div class="note">program total $5.17B incl. orgs</div></div>
     <div class="stat"><div class="k">Years covered</div><div class="v">2021&ndash;26</div><div class="note">to Dec 31, 2025</div></div>
     <div class="stat"><div class="k">Median $ / capita*</div><div class="v" id="s-med">&mdash;</div><div class="note">bands with known pop</div></div>
+  </div>
+
+  <div class="rank">
+    <h2>Top 10 and Bottom 10 Bands by Total Funding</h2>
+    <div class="rank-cols">
+      <div><h3>Top 10</h3><ol id="rankTop"></ol></div>
+      <div><h3>Bottom 10</h3><ol id="rankBottom"></ol></div>
+    </div>
+    <p class="rank-note">Ranked by total funding 2021&ndash;26 (to Dec 31, 2025) as reported in Q-858. All 544 bands included.</p>
   </div>
 
   <div class="controls">
@@ -193,6 +214,12 @@ document.getElementById("q").addEventListener("input",e=>{ q=e.target.value.toLo
 (function(){
   const pcs=DATA.filter(d=>d.pc!==null).map(d=>d.pc).sort((a,b)=>a-b);
   document.getElementById("s-med").textContent="$"+Math.round(pcs[Math.floor(pcs.length/2)]).toLocaleString("en-US");
+})();
+(function(){
+  const s=[...DATA].sort((a,b)=>b.total-a.total);
+  const li=(d,i)=>"<li><span class='rk'>"+i+"</span><span class='nm'>"+d.band+"</span><span class='val'>"+fmt0(d.total)+"</span></li>";
+  document.getElementById("rankTop").innerHTML=s.slice(0,10).map((d,i)=>li(d,i+1)).join("");
+  document.getElementById("rankBottom").innerHTML=s.slice(-10).reverse().map((d,i)=>li(d,s.length-i)).join("");
 })();
 render();
 </script>
